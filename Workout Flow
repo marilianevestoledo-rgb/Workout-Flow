@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Move & Home - Treino em Casa</title>
+    <!-- Carrega Tailwind CSS para estilização -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonte Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6366f1; /* Indigo 500 */
+            --secondary-color: #f97316; /* Orange 500 */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a; /* Slate 900 */
+            color: #f1f5f9; /* Slate 100 */
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container-app {
+            max-width: 420px;
+            width: 100%;
+            padding: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            min-height: 100vh; /* Mobile view should fill the screen */
+        }
+        @media (min-width: 640px) {
+            .container-app {
+                min-height: auto; /* Desktop/Tablet view can be centered */
+                margin-top: 2rem;
+                margin-bottom: 2rem;
+                border-radius: 1.5rem;
+                border: 1px solid #1e293b; /* Slate 800 */
+            }
+        }
+
+        /* Botões personalizados */
+        .btn-primary {
+            background-color: var(--secondary-color);
+            color: white;
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+            font-weight: 600;
+        }
+        .btn-primary:hover {
+            background-color: #ea580c; /* Orange 600 */
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px -1px rgba(249, 115, 22, 0.5);
+        }
+        .btn-secondary {
+            background-color: #334155; /* Slate 700 */
+            color: #e2e8f0; /* Slate 200 */
+            transition: background-color 0.1s ease;
+        }
+        .btn-secondary:hover {
+            background-color: #475569; /* Slate 600 */
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app" class="container-app">
+        <header class="text-center mb-8 pt-4">
+            <h1 class="text-4xl font-extrabold text-white tracking-tight">Move & Home</h1>
+            <p class="text-indigo-400 mt-1">Seu Personal Trainer em Casa</p>
+        </header>
+
+        <!-- Tela de Seleção de Treino -->
+        <div id="routine-selection" class="space-y-4">
+            <h2 class="text-2xl font-bold mb-4 text-center">Escolha o seu Treino</h2>
+
+            <!-- Lista de Rotinas de Treino (Preenchida por JS) -->
+            <div id="workout-list" class="space-y-4">
+                <!-- Rotinas serão inseridas aqui -->
+            </div>
+            
+            <p class="text-center text-sm text-slate-400 mt-6">Aperte em uma rotina para começar!</p>
+        </div>
+
+        <!-- Tela do Treino em Execução -->
+        <div id="workout-view" class="hidden text-center p-4">
+            
+            <div id="current-routine-name" class="text-xl font-semibold text-indigo-400 mb-6"></div>
+
+            <!-- Display do Exercício Atual -->
+            <div class="bg-slate-800 p-6 rounded-xl shadow-lg border border-slate-700">
+                <p id="next-exercise-info" class="text-sm font-medium text-slate-400 mb-2">Próximo: ...</p>
+                <h3 id="current-exercise-name" class="text-3xl sm:text-4xl font-extrabold text-orange-400 mb-4 h-20 flex items-center justify-center">Preparar...</h3>
+                
+                <!-- Cronômetro Grande -->
+                <div id="timer-display" class="text-7xl sm:text-8xl font-black text-white py-4 mb-6 transition duration-300 ease-in-out">
+                    00:00
+                </div>
+
+                <p id="instructions" class="text-lg text-slate-300 mb-4 h-10"></p>
+            </div>
+
+            <!-- Controles -->
+            <div class="flex space-x-4 mt-8">
+                <button id="toggle-button" class="flex-1 py-3 px-6 rounded-full btn-primary shadow-lg">
+                    <svg id="play-icon" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 inline-block mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 10.742v2.516a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <svg id="pause-icon" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 inline-block mr-2 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    Iniciar Treino
+                </button>
+                <button id="skip-button" class="py-3 px-4 rounded-full btn-secondary">
+                    Próximo
+                </button>
+            </div>
+
+            <!-- Botão de Sair -->
+            <button id="exit-button" class="w-full mt-4 py-3 px-6 rounded-full btn-secondary text-sm">
+                Sair da Rotina
+            </button>
+        </div>
+        
+        <!-- Modal de Conclusão -->
+        <div id="completion-modal" class="hidden fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4">
+            <div class="bg-slate-800 p-6 rounded-xl text-center max-w-sm w-full border-2 border-orange-500 shadow-2xl">
+                <h3 class="text-3xl font-extrabold text-orange-400 mb-4">Parabéns!</h3>
+                <p class="text-lg mb-6">Você completou o seu treino com sucesso!</p>
+                <button id="modal-close-button" class="py-3 px-8 rounded-full btn-primary w-full">
+                    Voltar para o Menu
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Configurações e Dados do Treino
+        const workouts = [
+            {
+                id: 'rapida',
+                name: 'Rotina Rápida (10 Minutos)',
+                description: 'Um treino rápido e eficiente para queimar calorias e manter a energia.',
+                exercises: [
+                    { name: 'Aquecimento Dinâmico', duration: 30, type: 'timer', instructions: 'Comece a aquecer com movimentos leves.' },
+                    { name: 'Polichinelos (Jumping Jacks)', duration: 45, type: 'timer', instructions: 'Mantenha um ritmo constante.' },
+                    { name: 'Descanso', duration: 15, type: 'rest', instructions: 'Respire fundo, prepare-se para o próximo.' },
+                    { name: 'Flexões (Push-ups)', duration: 30, type: 'timer', instructions: 'Pode fazer com os joelhos no chão, se necessário.' },
+                    { name: 'Descanso', duration: 15, type: 'rest', instructions: 'Hidrate-se rapidamente.' },
+                    { name: 'Prancha (Plank)', duration: 60, type: 'timer', instructions: 'Mantenha o core contraído e o corpo reto.' },
+                    { name: 'Descanso', duration: 30, type: 'rest', instructions: 'Pausa maior. Ótimo trabalho!' },
+                    { name: 'Agachamentos (Squats)', duration: 45, type: 'timer', instructions: 'Mantenha as costas direitas e desça 90 graus.' },
+                    { name: 'Fim do Treino', duration: 0, type: 'end', instructions: 'Treino concluído!' },
+                ]
+            },
+            {
+                id: 'forca',
+                name: 'Treino de Força Corporal Total',
+                description: 'Focado em desenvolver força e resistência usando apenas o peso corporal.',
+                exercises: [
+                    { name: 'Aquecimento (Corrida no Lugar)', duration: 60, type: 'timer', instructions: 'Eleve os joelhos o máximo que puder.' },
+                    { name: 'Agachamentos (Squats)', duration: 60, type: 'timer', instructions: '3 séries com 1 minuto de execução.' },
+                    { name: 'Descanso', duration: 30, type: 'rest', instructions: 'Pausa para recuperação.' },
+                    { name: 'Afundos (Lunges)', duration: 60, type: 'timer', instructions: 'Alterne as pernas. Sinta a força!' },
+                    { name: 'Descanso', duration: 30, type: 'rest', instructions: 'Recupere a respiração.' },
+                    { name: 'Flexões Diamante', duration: 45, type: 'timer', instructions: 'Mãos próximas, foco no tríceps.' },
+                    { name: 'Descanso', duration: 30, type: 'rest', instructions: 'Foco na próxima rodada.' },
+                    { name: 'Prancha Lateral', duration: 40, type: 'timer', instructions: '40s de cada lado.' },
+                    { name: 'Alongamento Final', duration: 120, type: 'timer', instructions: 'Desacelere e alongue os músculos trabalhados.' },
+                    { name: 'Fim do Treino', duration: 0, type: 'end', instructions: 'Treino concluído!' },
+                ]
+            }
+        ];
+
+        // Variáveis de Estado
+        let currentRoutine = null;
+        let currentExerciseIndex = 0;
+        let timer = null;
+        let timeLeft = 0;
+        let isRunning = false;
+        
+        // Elementos do DOM
+        const routineSelectionEl = document.getElementById('routine-selection');
+        const workoutViewEl = document.getElementById('workout-view');
+        const workoutListEl = document.getElementById('workout-list');
+        const currentRoutineNameEl = document.getElementById('current-routine-name');
+        const currentExerciseNameEl = document.getElementById('current-exercise-name');
+        const timerDisplayEl = document.getElementById('timer-display');
+        const instructionsEl = document.getElementById('instructions');
+        const nextExerciseInfoEl = document.getElementById('next-exercise-info');
+        const toggleButtonEl = document.getElementById('toggle-button');
+        const skipButtonEl = document.getElementById('skip-button');
+        const exitButtonEl = document.getElementById('exit-button');
+        const playIconEl = document.getElementById('play-icon');
+        const pauseIconEl = document.getElementById('pause-icon');
+        const completionModalEl = document.getElementById('completion-modal');
+        const modalCloseButtonEl = document.getElementById('modal-close-button');
+
+
+        // --- Funções de Ajuda ---
+
+        /**
+         * Converte segundos em formato MM:SS.
+         * @param {number} totalSeconds 
+         * @returns {string}
+         */
+        function formatTime(totalSeconds) {
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+            return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        /**
+         * Toca um som de notificação (sem arquivos externos).
+         * Usa a Tone.js, que seria ideal, mas para garantir a conformidade
+         * usaremos o Web Audio API nativo (mais simples).
+         */
+        function playSimpleBeep(frequency = 440, duration = 100) {
+            try {
+                const context = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = context.createOscillator();
+                const gain = context.createGain();
+                
+                oscillator.connect(gain);
+                gain.connect(context.destination);
+
+                oscillator.frequency.setValueAtTime(frequency, context.currentTime);
+                gain.gain.setValueAtTime(1, context.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + duration / 1000);
+
+                oscillator.start(context.currentTime);
+                oscillator.stop(context.currentTime + duration / 1000);
+            } catch (e) {
+                console.error("Web Audio API not supported or failed to start:", e);
+                // Não há problema se falhar, é apenas um sino.
+            }
+        }
+        
+        // --- Funções de Visualização e Estado ---
+
+        /**
+         * Renderiza a lista de rotinas disponíveis na tela de seleção.
+         */
+        function renderRoutineList() {
+            workoutListEl.innerHTML = workouts.map(routine => `
+                <div 
+                    class="routine-card p-4 bg-slate-800 rounded-xl cursor-pointer hover:bg-slate-700 transition duration-200 border-l-4 border-orange-500"
+                    data-id="${routine.id}"
+                >
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-xl font-bold text-white">${routine.name}</h3>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <p class="text-sm text-slate-400 mt-1">${routine.description}</p>
+                </div>
+            `).join('');
+
+            // Adiciona listeners para selecionar a rotina
+            document.querySelectorAll('.routine-card').forEach(card => {
+                card.addEventListener('click', (e) => {
+                    const id = e.currentTarget.dataset.id;
+                    selectRoutine(id);
+                });
+            });
+        }
+
+        /**
+         * Seleciona e inicializa uma rotina.
+         * @param {string} id 
+         */
+        function selectRoutine(id) {
+            currentRoutine = workouts.find(w => w.id === id);
+            currentExerciseIndex = 0;
+            updateWorkoutView();
+            
+            routineSelectionEl.classList.add('hidden');
+            workoutViewEl.classList.remove('hidden');
+        }
+
+        /**
+         * Volta para a tela de seleção.
+         */
+        function backToSelection() {
+            clearInterval(timer);
+            isRunning = false;
+            currentRoutine = null;
+
+            routineSelectionEl.classList.remove('hidden');
+            workoutViewEl.classList.add('hidden');
+        }
+        
+        /**
+         * Avança para o próximo exercício.
+         */
+        function nextExercise() {
+            if (currentRoutine.exercises[currentExerciseIndex].type !== 'end') {
+                currentExerciseIndex++;
+            }
+
+            if (currentExerciseIndex >= currentRoutine.exercises.length) {
+                clearInterval(timer);
+                isRunning = false;
+                showCompletion();
+                return;
+            }
+
+            // Pausa automaticamente ao avançar para um novo exercício
+            clearInterval(timer);
+            isRunning = false;
+            updateToggleButton(false);
+            
+            const currentExercise = currentRoutine.exercises[currentExerciseIndex];
+            timeLeft = currentExercise.duration;
+
+            updateWorkoutView();
+            playSimpleBeep(880, 200); // Som de transição
+        }
+
+        /**
+         * Atualiza todos os elementos visuais do treino.
+         */
+        function updateWorkoutView() {
+            if (!currentRoutine) return;
+
+            const current = currentRoutine.exercises[currentExerciseIndex];
+            const next = currentRoutine.exercises[currentExerciseIndex + 1];
+
+            // 1. Nome da Rotina
+            currentRoutineNameEl.textContent = currentRoutine.name;
+
+            // 2. Nome do Exercício Atual
+            currentExerciseNameEl.textContent = current.name;
+            currentExerciseNameEl.classList.toggle('text-orange-400', current.type !== 'rest' && current.type !== 'end');
+            currentExerciseNameEl.classList.toggle('text-indigo-400', current.type === 'rest');
+            currentExerciseNameEl.classList.toggle('text-green-400', current.type === 'end');
+
+            // 3. Instruções
+            instructionsEl.textContent = current.instructions;
+
+            // 4. Próximo Exercício (ou fim)
+            if (next && next.type !== 'end') {
+                nextExerciseInfoEl.textContent = `Próximo: ${next.name} (${formatTime(next.duration)})`;
+            } else {
+                nextExerciseInfoEl.textContent = "Último Exercício!";
+            }
+            
+            // 5. Cronômetro
+            timerDisplayEl.textContent = formatTime(timeLeft);
+            
+            // 6. Cor do Cronômetro (aviso de fim)
+            timerDisplayEl.style.color = timeLeft <= 5 && timeLeft > 0 ? '#ef4444' : 'white'; // Vermelho no final
+            
+            // Se o exercício for o fim, desabilita o botão "Próximo"
+            skipButtonEl.disabled = current.type === 'end';
+            skipButtonEl.classList.toggle('opacity-50', current.type === 'end');
+
+            // Se o exercício for o fim, altera o botão principal para "Concluir"
+            if (current.type === 'end') {
+                toggleButtonEl.textContent = 'Concluir';
+                playIconEl.classList.add('hidden');
+                pauseIconEl.classList.add('hidden');
+            } else {
+                updateToggleButton(isRunning);
+            }
+        }
+
+        /**
+         * Alterna o estado do botão Iniciar/Pausar.
+         * @param {boolean} running 
+         */
+        function updateToggleButton(running) {
+            if (running) {
+                toggleButtonEl.innerHTML = '<svg id="pause-icon" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 inline-block mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg> Pausar';
+                playIconEl.classList.add('hidden');
+                pauseIconEl.classList.remove('hidden');
+            } else {
+                toggleButtonEl.innerHTML = '<svg id="play-icon" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 inline-block mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 10.742v2.516a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg> Continuar';
+                playIconEl.classList.remove('hidden');
+                pauseIconEl.classList.add('hidden');
+            }
+        }
+
+        // --- Lógica do Cronômetro ---
+
+        function toggleTimer() {
+            if (currentRoutine.exercises[currentExerciseIndex].type === 'end') {
+                showCompletion();
+                return;
+            }
+
+            if (isRunning) {
+                // Pausar
+                clearInterval(timer);
+                isRunning = false;
+            } else {
+                // Iniciar/Continuar
+                isRunning = true;
+                timer = setInterval(tick, 1000);
+            }
+            updateToggleButton(isRunning);
+        }
+
+        function tick() {
+            if (timeLeft > 0) {
+                timeLeft--;
+                
+                // Aviso sonoro nos últimos 3 segundos
+                if (timeLeft > 0 && timeLeft <= 3) {
+                    playSimpleBeep(600, 100);
+                }
+                
+                if (timeLeft === 0) {
+                    playSimpleBeep(1200, 300); // Som de finalização
+                    nextExercise();
+                }
+            }
+            updateWorkoutView();
+        }
+
+        function showCompletion() {
+            clearInterval(timer);
+            isRunning = false;
+            completionModalEl.classList.remove('hidden');
+        }
+
+        // --- Inicialização e Event Listeners ---
+        window.onload = function() {
+            // 1. Renderiza a lista de rotinas
+            renderRoutineList();
+            
+            // 2. Inicializa o primeiro exercício da primeira rotina (estado inicial)
+            if (workouts.length > 0) {
+                 // Define um estado inicial razoável para a primeira rotina
+                currentRoutine = workouts[0];
+                currentExerciseIndex = 0;
+                timeLeft = currentRoutine.exercises[0].duration;
+                updateWorkoutView();
+                currentRoutine = null; // Reseta para forçar a seleção
+                // Garante que a tela de seleção é a primeira a aparecer
+                routineSelectionEl.classList.remove('hidden');
+                workoutViewEl.classList.add('hidden');
+            }
+            
+            // 3. Adiciona Listeners de Botão
+            toggleButtonEl.addEventListener('click', toggleTimer);
+            skipButtonEl.addEventListener('click', nextExercise);
+            exitButtonEl.addEventListener('click', backToSelection);
+            modalCloseButtonEl.addEventListener('click', () => {
+                completionModalEl.classList.add('hidden');
+                backToSelection();
+            });
+        };
+
+    </script>
+</body>
+</html>
